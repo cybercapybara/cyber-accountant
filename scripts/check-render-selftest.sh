@@ -364,7 +364,7 @@ run_case() {
 
     local missing=0 needle
     for needle in "$@"; do
-        if ! printf '%s\n' "$output" | grep -qF -- "$needle"; then
+        if ! grep -qF -- "$needle" <<<"$output"; then
             echo "SELFTEST FAIL [$label]: the gate failed, but never said $needle" >&2
             missing=1
         fi
