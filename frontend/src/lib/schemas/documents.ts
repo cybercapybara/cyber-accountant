@@ -95,6 +95,8 @@ export const sellerDefaultsSchema = partySchema.extend({
   vat_certificate: z.string().trim().default(''),
 });
 export type SellerDefaultsValues = z.infer<typeof sellerDefaultsSchema>;
+/** Form-state shape of the party fieldset — see the zod 4 note above. */
+export type SellerDefaultsInput = z.input<typeof sellerDefaultsSchema>;
 
 /** name/qty/unit/price line — invoice, avr, waybill. `amount` is client-computed. */
 export const lineItemSchema = z.object({
@@ -122,12 +124,30 @@ export const invoiceFormSchema = z.object({
   items: z.array(lineItemSchema).min(1, 'Добавьте хотя бы одну строку'),
   vat_rate: optionalVatRateSchema.default(''),
 });
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<InvoiceFormInput, unknown, InvoiceFormValues>`.
+ */
 export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
+export type InvoiceFormInput = z.input<typeof invoiceFormSchema>;
 
 export const avrFormSchema = invoiceFormSchema.extend({
   act_period: z.string().trim().min(1, 'Обязательное поле'),
 });
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<AvrFormInput, unknown, AvrFormValues>`.
+ */
 export type AvrFormValues = z.infer<typeof avrFormSchema>;
+export type AvrFormInput = z.input<typeof avrFormSchema>;
 
 export const waybillFormSchema = z.object({
   number: z.string().trim().min(1, 'Обязательное поле'),
@@ -147,7 +167,16 @@ export const taxInvoiceFormSchema = z.object({
   buyerVatCertificate: z.string().trim().default(''),
   items: z.array(vatLineItemSchema).min(1, 'Добавьте хотя бы одну строку'),
 });
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<TaxInvoiceFormInput, unknown, TaxInvoiceFormValues>`.
+ */
 export type TaxInvoiceFormValues = z.infer<typeof taxInvoiceFormSchema>;
+export type TaxInvoiceFormInput = z.input<typeof taxInvoiceFormSchema>;
 
 export const reconciliationRowSchema = z.object({
   date: dateDmySchema,
@@ -178,7 +207,16 @@ export const reconciliationFormSchema = z.object({
   aSays: z.string().trim().min(1, 'Обязательное поле'),
   bSays: z.string().trim().min(1, 'Обязательное поле'),
 });
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<ReconciliationFormInput, unknown, ReconciliationFormValues>`.
+ */
 export type ReconciliationFormValues = z.infer<typeof reconciliationFormSchema>;
+export type ReconciliationFormInput = z.input<typeof reconciliationFormSchema>;
 
 /** Parse "16" or "16%" into a plain percentage number; unparsable → 0 so a
  *  still-being-typed rate never throws mid-edit (same contract as toTiyn). */

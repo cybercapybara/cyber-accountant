@@ -59,6 +59,10 @@ import {
   type LaborContractDocumentValues,
   type LaborContractValues,
   type VacationValues,
+  type HrOrderInput,
+  type HrOrderDocumentInput,
+  type LaborContractInput,
+  type LaborContractDocumentInput,
 } from '@/lib/schemas/hr';
 
 // Unpaginated employee roster for the filter/selects — same rationale as
@@ -493,7 +497,7 @@ function HrOrderForm({
     setValue,
     handleSubmit,
     formState: { errors },
-  } = useForm<HrOrderValues>({
+  } = useForm<HrOrderInput, unknown, HrOrderValues>({
     resolver: zodResolver(hrOrderSchema),
     defaultValues: {
       employee_id: defaultEmployeeId,
@@ -611,7 +615,7 @@ function HrOrderDocumentForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<HrOrderDocumentValues>({
+  } = useForm<HrOrderDocumentInput, unknown, HrOrderDocumentValues>({
     resolver: zodResolver(hrOrderDocumentSchema),
     defaultValues: { director: '', reason: '', details: '' },
   });
@@ -863,7 +867,7 @@ function LaborContractForm({
     setValue,
     handleSubmit,
     formState: { errors },
-  } = useForm<LaborContractValues>({
+  } = useForm<LaborContractInput, unknown, LaborContractValues>({
     resolver: zodResolver(laborContractSchema),
     defaultValues: {
       employee_id: defaultEmployeeId,
@@ -942,7 +946,7 @@ function LaborContractDocumentForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LaborContractDocumentValues>({
+  } = useForm<LaborContractDocumentInput, unknown, LaborContractDocumentValues>({
     resolver: zodResolver(laborContractDocumentSchema),
     defaultValues: {
       director: '',

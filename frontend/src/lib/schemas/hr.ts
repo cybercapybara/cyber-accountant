@@ -98,7 +98,16 @@ export const employeeDismissSchema = z.object({
 });
 
 export type EmployeeEditValues = z.infer<typeof employeeEditSchema>;
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<EmployeeCreateInput, unknown, EmployeeCreateValues>`.
+ */
 export type EmployeeCreateValues = z.infer<typeof employeeCreateSchema>;
+export type EmployeeCreateInput = z.input<typeof employeeCreateSchema>;
 export type EmployeeDismissValues = z.infer<typeof employeeDismissSchema>;
 
 /**
@@ -218,10 +227,22 @@ export const hrOrderSchema = z.object({
   effective_from: isoDate(),
   effective_to: optionalIsoDate(),
   /** Per-kind free-text fields, keyed by HR_ORDER_PAYLOAD_FIELDS[kind]. */
-  payload: z.record(z.string()).default({}),
+  // zod 4 dropped the single-argument `z.record(valueType)` form: the key
+  // type is now mandatory. Without it the value typed as `unknown` and
+  // buildHrOrderPayload lost its Record<string, string>.
+  payload: z.record(z.string(), z.string()).default({}),
 });
 
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<HrOrderInput, unknown, HrOrderValues>`.
+ */
 export type HrOrderValues = z.infer<typeof hrOrderSchema>;
+export type HrOrderInput = z.input<typeof hrOrderSchema>;
 
 /**
  * Only the current kind's non-empty fields end up in `payload` — switching
@@ -266,7 +287,16 @@ export const laborContractSchema = z.object({
   ends_on: optionalIsoDate(),
 });
 
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<LaborContractInput, unknown, LaborContractValues>`.
+ */
 export type LaborContractValues = z.infer<typeof laborContractSchema>;
+export type LaborContractInput = z.input<typeof laborContractSchema>;
 
 export function buildLaborContractCreate(values: LaborContractValues): LaborContractCreate {
   const body: LaborContractCreate = {
@@ -336,7 +366,16 @@ export const hrOrderDocumentSchema = z.object({
   details: z.string().trim().default(''),
 });
 
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<HrOrderDocumentInput, unknown, HrOrderDocumentValues>`.
+ */
 export type HrOrderDocumentValues = z.infer<typeof hrOrderDocumentSchema>;
+export type HrOrderDocumentInput = z.input<typeof hrOrderDocumentSchema>;
 
 export function buildHrOrderDocumentExtra(values: HrOrderDocumentValues): Record<string, unknown> {
   const extra: Record<string, unknown> = { director: values.director.trim() };
@@ -367,7 +406,16 @@ export const laborContractDocumentSchema = z.object({
   employee_address: z.string().trim().default(''),
 });
 
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<LaborContractDocumentInput, unknown, LaborContractDocumentValues>`.
+ */
 export type LaborContractDocumentValues = z.infer<typeof laborContractDocumentSchema>;
+export type LaborContractDocumentInput = z.input<typeof laborContractDocumentSchema>;
 
 export function buildLaborContractDocumentExtra(
   values: LaborContractDocumentValues,

@@ -23,4 +23,13 @@ export const counterpartySchema = z.object({
   contact_email: z.string().trim().default(''),
 });
 
+/**
+ * zod 4 split a schema's INPUT type from its OUTPUT type wherever
+ * `.default()` appears: a defaulted key is optional on the way in and
+ * present on the way out. react-hook-form needs both — the form state
+ * (and `defaultValues`) is the input shape, the submit handler receives
+ * the output shape — so forms over this schema use
+ * `useForm<CounterpartyInput, unknown, CounterpartyValues>`.
+ */
 export type CounterpartyValues = z.infer<typeof counterpartySchema>;
+export type CounterpartyInput = z.input<typeof counterpartySchema>;

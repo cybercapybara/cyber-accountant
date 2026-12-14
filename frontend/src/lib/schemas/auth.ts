@@ -7,13 +7,13 @@ import { z } from 'zod';
  */
 
 export const loginSchema = z.object({
-  email: z.string().min(1, 'Укажите email').email('Некорректный email'),
+  email: z.string().min(1, 'Укажите email').check(z.email('Некорректный email')),
   password: z.string().min(1, 'Укажите пароль'),
 });
 
 export const registerSchema = z
   .object({
-    email: z.string().min(1, 'Укажите email').email('Некорректный email'),
+    email: z.string().min(1, 'Укажите email').check(z.email('Некорректный email')),
     password: z
       .string()
       .min(8, 'Пароль должен быть не короче 8 символов')
@@ -28,7 +28,7 @@ export const registerSchema = z
   });
 
 export const requestResetSchema = z.object({
-  email: z.string().min(1, 'Укажите email').email('Некорректный email'),
+  email: z.string().min(1, 'Укажите email').check(z.email('Некорректный email')),
 });
 
 export const resetPasswordSchema = z
@@ -59,6 +59,6 @@ export const changePasswordSchema = z
   });
 
 export const changeEmailSchema = z.object({
-  new_email: z.string().min(1, 'Укажите email').email('Некорректный email'),
+  new_email: z.string().min(1, 'Укажите email').check(z.email('Некорректный email')),
   password: z.string().min(1, 'Укажите пароль'),
 });
