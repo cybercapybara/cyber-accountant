@@ -172,7 +172,13 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '20'
+          # 24, not 20: vitest 5 declares engines
+          # `^22.12.0 || ^24.0.0 || >=26.0.0` and vite 8 declares
+          # `^20.19.0 || >=22.12.0` — Node 20 is out of range for the test
+          # runner outright. 24 is the current Active LTS and the version the
+          # whole seven-step gate was verified on locally; 22.12+ would also
+          # satisfy every engines field.
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies

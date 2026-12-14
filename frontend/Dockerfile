@@ -4,7 +4,9 @@
 # Final image is ~25MB (alpine + ~150KB JS bundle).
 
 # ── builder ─────────────────────────────────────────────────────────────
-FROM node:20-alpine AS builder
+# node 24: vite 8 requires `^20.19.0 || >=22.12.0`, and the dev
+# dependencies installed by `npm ci` below (vitest 5) require >=22.12.0.
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
