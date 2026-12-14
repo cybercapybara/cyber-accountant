@@ -1,6 +1,18 @@
 import { z } from 'zod';
 
 /**
+ * ── zod 4: input shape vs output shape ──────────────────────────────────
+ *
+ * zod 4 stopped conflating a schema's INPUT type with its OUTPUT type: a key
+ * carrying `.default()` is OPTIONAL on the way in and PRESENT on the way out.
+ * react-hook-form needs both halves — the form state (and `defaultValues`) is
+ * the input shape, the submit handler receives the parsed output shape — so
+ * every form over a defaulted schema here is typed
+ * `useForm<XInput, unknown, XValues>` and this file exports both types.
+ * Under zod 3 the two were identical and `useForm<XValues>` sufficed.
+ */
+
+/**
  * Counterparty form schema. zod is the source of truth on the client; the
  * backend re-validates on every request (Ledger::is_valid_bin_iin) and a
  * shape-valid-but-checksum-invalid identifier comes back as a 422 that
@@ -23,13 +35,6 @@ export const counterpartySchema = z.object({
   contact_email: z.string().trim().default(''),
 });
 
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<CounterpartyInput, unknown, CounterpartyValues>`.
- */
 export type CounterpartyValues = z.infer<typeof counterpartySchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type CounterpartyInput = z.input<typeof counterpartySchema>;

@@ -11,6 +11,18 @@ import type {
 import { toTiyn } from '@/lib/money';
 
 /**
+ * ── zod 4: input shape vs output shape ──────────────────────────────────
+ *
+ * zod 4 stopped conflating a schema's INPUT type with its OUTPUT type: a key
+ * carrying `.default()` is OPTIONAL on the way in and PRESENT on the way out.
+ * react-hook-form needs both halves — the form state (and `defaultValues`) is
+ * the input shape, the submit handler receives the parsed output shape — so
+ * every form over a defaulted schema here is typed
+ * `useForm<XInput, unknown, XValues>` and this file exports both types.
+ * Under zod 3 the two were identical and `useForm<XValues>` sufficed.
+ */
+
+/**
  * Form schemas + request-body builders for the HR screens (Employees,
  * Кадры). Mirrors EmployeeCreate / EmployeeUpdate / EmployeeDismiss /
  * HrOrderCreate / LaborContractCreate / VacationCreate in
@@ -98,15 +110,8 @@ export const employeeDismissSchema = z.object({
 });
 
 export type EmployeeEditValues = z.infer<typeof employeeEditSchema>;
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<EmployeeCreateInput, unknown, EmployeeCreateValues>`.
- */
 export type EmployeeCreateValues = z.infer<typeof employeeCreateSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type EmployeeCreateInput = z.input<typeof employeeCreateSchema>;
 export type EmployeeDismissValues = z.infer<typeof employeeDismissSchema>;
 
@@ -233,15 +238,8 @@ export const hrOrderSchema = z.object({
   payload: z.record(z.string(), z.string()).default({}),
 });
 
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<HrOrderInput, unknown, HrOrderValues>`.
- */
 export type HrOrderValues = z.infer<typeof hrOrderSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type HrOrderInput = z.input<typeof hrOrderSchema>;
 
 /**
@@ -287,15 +285,8 @@ export const laborContractSchema = z.object({
   ends_on: optionalIsoDate(),
 });
 
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<LaborContractInput, unknown, LaborContractValues>`.
- */
 export type LaborContractValues = z.infer<typeof laborContractSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type LaborContractInput = z.input<typeof laborContractSchema>;
 
 export function buildLaborContractCreate(values: LaborContractValues): LaborContractCreate {
@@ -366,15 +357,8 @@ export const hrOrderDocumentSchema = z.object({
   details: z.string().trim().default(''),
 });
 
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<HrOrderDocumentInput, unknown, HrOrderDocumentValues>`.
- */
 export type HrOrderDocumentValues = z.infer<typeof hrOrderDocumentSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type HrOrderDocumentInput = z.input<typeof hrOrderDocumentSchema>;
 
 export function buildHrOrderDocumentExtra(values: HrOrderDocumentValues): Record<string, unknown> {
@@ -406,15 +390,8 @@ export const laborContractDocumentSchema = z.object({
   employee_address: z.string().trim().default(''),
 });
 
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<LaborContractDocumentInput, unknown, LaborContractDocumentValues>`.
- */
 export type LaborContractDocumentValues = z.infer<typeof laborContractDocumentSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type LaborContractDocumentInput = z.input<typeof laborContractDocumentSchema>;
 
 export function buildLaborContractDocumentExtra(

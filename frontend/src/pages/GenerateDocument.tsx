@@ -35,19 +35,19 @@ import {
   EMPTY_LINE_ITEM,
   EMPTY_RECONCILIATION_ROW,
   EMPTY_VAT_LINE_ITEM,
+  type AvrFormInput,
   type AvrFormValues,
+  type InvoiceFormInput,
   type InvoiceFormValues,
   type LineItemValues,
   type PartyValues,
+  type ReconciliationFormInput,
   type ReconciliationFormValues,
   type SellerDefaultsInput,
+  type TaxInvoiceFormInput,
   type TaxInvoiceFormValues,
   type VatLineItemValues,
   type WaybillFormValues,
-  type InvoiceFormInput,
-  type AvrFormInput,
-  type TaxInvoiceFormInput,
-  type ReconciliationFormInput,
 } from '@/lib/schemas/documents';
 
 /**

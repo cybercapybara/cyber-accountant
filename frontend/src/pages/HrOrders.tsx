@@ -54,15 +54,15 @@ import {
   HR_ORDER_PAYLOAD_FIELDS,
   VACATION_KINDS,
   VACATION_KIND_LABELS,
+  type HrOrderDocumentInput,
   type HrOrderDocumentValues,
+  type HrOrderInput,
   type HrOrderValues,
+  type LaborContractDocumentInput,
   type LaborContractDocumentValues,
+  type LaborContractInput,
   type LaborContractValues,
   type VacationValues,
-  type HrOrderInput,
-  type HrOrderDocumentInput,
-  type LaborContractInput,
-  type LaborContractDocumentInput,
 } from '@/lib/schemas/hr';
 
 // Unpaginated employee roster for the filter/selects — same rationale as

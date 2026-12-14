@@ -60,10 +60,10 @@ import {
   buildLaborContractDocumentExtra,
   hrOrderDocumentSchema,
   laborContractDocumentSchema,
-  type HrOrderDocumentValues,
-  type LaborContractDocumentValues,
   type HrOrderDocumentInput,
+  type HrOrderDocumentValues,
   type LaborContractDocumentInput,
+  type LaborContractDocumentValues,
 } from '@/lib/schemas/hr';
 import {
   buildFno300DocumentInput,

@@ -28,9 +28,9 @@ import {
   employeeCreateSchema,
   employeeDismissSchema,
   employeeFullName,
+  type EmployeeCreateInput,
   type EmployeeCreateValues,
   type EmployeeDismissValues,
-  type EmployeeCreateInput,
 } from '@/lib/schemas/hr';
 
 const PER_PAGE = 20;

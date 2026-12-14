@@ -4,6 +4,18 @@ import type { Document } from '@/lib/api/types';
 import { toTiyn } from '@/lib/money';
 
 /**
+ * ── zod 4: input shape vs output shape ──────────────────────────────────
+ *
+ * zod 4 stopped conflating a schema's INPUT type with its OUTPUT type: a key
+ * carrying `.default()` is OPTIONAL on the way in and PRESENT on the way out.
+ * react-hook-form needs both halves — the form state (and `defaultValues`) is
+ * the input shape, the submit handler receives the parsed output shape — so
+ * every form over a defaulted schema here is typed
+ * `useForm<XInput, unknown, XValues>` and this file exports both types.
+ * Under zod 3 the two were identical and `useForm<XValues>` sufficed.
+ */
+
+/**
  * Docgen generation form schemas — Task 15.
  *
  * P1 deliberately skips a generic JSON-Schema-driven form engine (YAGNI,
@@ -95,7 +107,7 @@ export const sellerDefaultsSchema = partySchema.extend({
   vat_certificate: z.string().trim().default(''),
 });
 export type SellerDefaultsValues = z.infer<typeof sellerDefaultsSchema>;
-/** Form-state shape of the party fieldset — see the zod 4 note above. */
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type SellerDefaultsInput = z.input<typeof sellerDefaultsSchema>;
 
 /** name/qty/unit/price line — invoice, avr, waybill. `amount` is client-computed. */
@@ -124,29 +136,15 @@ export const invoiceFormSchema = z.object({
   items: z.array(lineItemSchema).min(1, 'Добавьте хотя бы одну строку'),
   vat_rate: optionalVatRateSchema.default(''),
 });
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<InvoiceFormInput, unknown, InvoiceFormValues>`.
- */
 export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type InvoiceFormInput = z.input<typeof invoiceFormSchema>;
 
 export const avrFormSchema = invoiceFormSchema.extend({
   act_period: z.string().trim().min(1, 'Обязательное поле'),
 });
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<AvrFormInput, unknown, AvrFormValues>`.
- */
 export type AvrFormValues = z.infer<typeof avrFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type AvrFormInput = z.input<typeof avrFormSchema>;
 
 export const waybillFormSchema = z.object({
@@ -167,15 +165,8 @@ export const taxInvoiceFormSchema = z.object({
   buyerVatCertificate: z.string().trim().default(''),
   items: z.array(vatLineItemSchema).min(1, 'Добавьте хотя бы одну строку'),
 });
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<TaxInvoiceFormInput, unknown, TaxInvoiceFormValues>`.
- */
 export type TaxInvoiceFormValues = z.infer<typeof taxInvoiceFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type TaxInvoiceFormInput = z.input<typeof taxInvoiceFormSchema>;
 
 export const reconciliationRowSchema = z.object({
@@ -207,15 +198,8 @@ export const reconciliationFormSchema = z.object({
   aSays: z.string().trim().min(1, 'Обязательное поле'),
   bSays: z.string().trim().min(1, 'Обязательное поле'),
 });
-/**
- * zod 4 split a schema's INPUT type from its OUTPUT type wherever
- * `.default()` appears: a defaulted key is optional on the way in and
- * present on the way out. react-hook-form needs both — the form state
- * (and `defaultValues`) is the input shape, the submit handler receives
- * the output shape — so forms over this schema use
- * `useForm<ReconciliationFormInput, unknown, ReconciliationFormValues>`.
- */
 export type ReconciliationFormValues = z.infer<typeof reconciliationFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
 export type ReconciliationFormInput = z.input<typeof reconciliationFormSchema>;
 
 /** Parse "16" or "16%" into a plain percentage number; unparsable → 0 so a
