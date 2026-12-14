@@ -175,11 +175,18 @@ services:
     profiles:
       - test
 
-  # Test-only MinIO (S3-compatible) — backs tests/integration/test_s3_storage.cpp.
+  # Test-only S3-compatible store — backs tests/integration/test_s3_storage.cpp.
   # Isolated from any dev stack, no volume → fresh, empty on every `up`, gone
   # on `down`. Port not published (compose network only, like test-postgres).
+  #
+  # Image is Silo, a maintained fork of the archived MinIO community edition.
+  # The official images are unreachable: MinIO deleted minio/minio and minio/mc
+  # from Docker Hub and closed anonymous pulls on quay.io, which is what broke
+  # build-and-test here (401 Unauthorized on the manifest HEAD). Silo is a
+  # drop-in — same `server /data`, same MINIO_ROOT_* env, same health endpoint,
+  # same `mc` CLI below — so nothing but these two image lines changes.
   test-minio:
-    image: quay.io/minio/minio:RELEASE.2024-12-18T13-15-44Z
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     container_name: cyber_accountant_test_minio
     command: server /data
     environment:
@@ -200,7 +207,7 @@ services:
   # (service_completed_successfully, above) blocks on that exit rather than
   # on a healthcheck, since there is no daemon here to probe.
   test-minio-init:
-    image: quay.io/minio/mc:RELEASE.2024-11-21T17-21-54Z
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
     container_name: cyber_accountant_test_minio_init
     entrypoint:
       - /bin/sh
