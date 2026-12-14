@@ -35,12 +35,16 @@ import {
   EMPTY_LINE_ITEM,
   EMPTY_RECONCILIATION_ROW,
   EMPTY_VAT_LINE_ITEM,
+  type AvrFormInput,
   type AvrFormValues,
+  type InvoiceFormInput,
   type InvoiceFormValues,
   type LineItemValues,
   type PartyValues,
+  type ReconciliationFormInput,
   type ReconciliationFormValues,
-  type SellerDefaultsValues,
+  type SellerDefaultsInput,
+  type TaxInvoiceFormInput,
   type TaxInvoiceFormValues,
   type VatLineItemValues,
   type WaybillFormValues,
@@ -243,11 +247,13 @@ function PartyFieldset({
 }: {
   idPrefix: string;
   title: string;
-  value: SellerDefaultsValues;
-  onChange: (value: SellerDefaultsValues) => void;
+  // Form state, so the schema's INPUT shape: zod 4 makes every `.default('')`
+  // key optional on the way in, and that is what RHF hands the Controller.
+  value: SellerDefaultsInput;
+  onChange: (value: SellerDefaultsInput) => void;
   showVatCertificate?: boolean;
 }) {
-  const set = (patch: Partial<SellerDefaultsValues>) => onChange({ ...value, ...patch });
+  const set = (patch: Partial<SellerDefaultsInput>) => onChange({ ...value, ...patch });
   return (
     <fieldset className="space-y-3 rounded-md border border-border p-3">
       <legend className="px-1 text-sm font-medium">{title}</legend>
@@ -255,46 +261,46 @@ function PartyFieldset({
         <FormField
           id={`${idPrefix}-name`}
           label="Наименование"
-          value={value.name}
+          value={value.name ?? ''}
           onChange={(e) => set({ name: e.target.value })}
         />
         <FormField
           id={`${idPrefix}-identifier`}
           label="БИН/ИИН"
-          value={value.identifier}
+          value={value.identifier ?? ''}
           onChange={(e) => set({ identifier: e.target.value })}
         />
       </div>
       <FormField
         id={`${idPrefix}-address`}
         label="Адрес"
-        value={value.address}
+        value={value.address ?? ''}
         onChange={(e) => set({ address: e.target.value })}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <FormField
           id={`${idPrefix}-iik`}
           label="ИИК (IBAN)"
-          value={value.iik}
+          value={value.iik ?? ''}
           onChange={(e) => set({ iik: e.target.value })}
         />
         <FormField
           id={`${idPrefix}-bik`}
           label="БИК"
-          value={value.bik}
+          value={value.bik ?? ''}
           onChange={(e) => set({ bik: e.target.value })}
         />
         <FormField
           id={`${idPrefix}-kbe`}
           label="КБЕ"
-          value={value.kbe}
+          value={value.kbe ?? ''}
           onChange={(e) => set({ kbe: e.target.value })}
         />
       </div>
       <FormField
         id={`${idPrefix}-bank`}
         label="Банк"
-        value={value.bank}
+        value={value.bank ?? ''}
         onChange={(e) => set({ bank: e.target.value })}
       />
       {showVatCertificate && (
@@ -437,7 +443,7 @@ export function InvoiceForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<InvoiceFormValues>({
+  } = useForm<InvoiceFormInput, unknown, InvoiceFormValues>({
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: defaultValues ?? {
       number: '',
@@ -638,7 +644,7 @@ export function AvrForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<AvrFormValues>({
+  } = useForm<AvrFormInput, unknown, AvrFormValues>({
     resolver: zodResolver(avrFormSchema),
     defaultValues: defaultValues ?? {
       number: '',
@@ -1094,7 +1100,7 @@ export function TaxInvoiceForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<TaxInvoiceFormValues>({
+  } = useForm<TaxInvoiceFormInput, unknown, TaxInvoiceFormValues>({
     resolver: zodResolver(taxInvoiceFormSchema),
     defaultValues: defaultValues ?? {
       number: '',
@@ -1331,7 +1337,7 @@ export function ReconciliationForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ReconciliationFormValues>({
+  } = useForm<ReconciliationFormInput, unknown, ReconciliationFormValues>({
     resolver: zodResolver(reconciliationFormSchema),
     defaultValues: defaultValues ?? {
       period_from: '',

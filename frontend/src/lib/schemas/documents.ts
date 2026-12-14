@@ -4,6 +4,18 @@ import type { Document } from '@/lib/api/types';
 import { toTiyn } from '@/lib/money';
 
 /**
+ * ── zod 4: input shape vs output shape ──────────────────────────────────
+ *
+ * zod 4 stopped conflating a schema's INPUT type with its OUTPUT type: a key
+ * carrying `.default()` is OPTIONAL on the way in and PRESENT on the way out.
+ * react-hook-form needs both halves — the form state (and `defaultValues`) is
+ * the input shape, the submit handler receives the parsed output shape — so
+ * every form over a defaulted schema here is typed
+ * `useForm<XInput, unknown, XValues>` and this file exports both types.
+ * Under zod 3 the two were identical and `useForm<XValues>` sufficed.
+ */
+
+/**
  * Docgen generation form schemas — Task 15.
  *
  * P1 deliberately skips a generic JSON-Schema-driven form engine (YAGNI,
@@ -95,6 +107,8 @@ export const sellerDefaultsSchema = partySchema.extend({
   vat_certificate: z.string().trim().default(''),
 });
 export type SellerDefaultsValues = z.infer<typeof sellerDefaultsSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type SellerDefaultsInput = z.input<typeof sellerDefaultsSchema>;
 
 /** name/qty/unit/price line — invoice, avr, waybill. `amount` is client-computed. */
 export const lineItemSchema = z.object({
@@ -123,11 +137,15 @@ export const invoiceFormSchema = z.object({
   vat_rate: optionalVatRateSchema.default(''),
 });
 export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type InvoiceFormInput = z.input<typeof invoiceFormSchema>;
 
 export const avrFormSchema = invoiceFormSchema.extend({
   act_period: z.string().trim().min(1, 'Обязательное поле'),
 });
 export type AvrFormValues = z.infer<typeof avrFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type AvrFormInput = z.input<typeof avrFormSchema>;
 
 export const waybillFormSchema = z.object({
   number: z.string().trim().min(1, 'Обязательное поле'),
@@ -148,6 +166,8 @@ export const taxInvoiceFormSchema = z.object({
   items: z.array(vatLineItemSchema).min(1, 'Добавьте хотя бы одну строку'),
 });
 export type TaxInvoiceFormValues = z.infer<typeof taxInvoiceFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type TaxInvoiceFormInput = z.input<typeof taxInvoiceFormSchema>;
 
 export const reconciliationRowSchema = z.object({
   date: dateDmySchema,
@@ -179,6 +199,8 @@ export const reconciliationFormSchema = z.object({
   bSays: z.string().trim().min(1, 'Обязательное поле'),
 });
 export type ReconciliationFormValues = z.infer<typeof reconciliationFormSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type ReconciliationFormInput = z.input<typeof reconciliationFormSchema>;
 
 /** Parse "16" or "16%" into a plain percentage number; unparsable → 0 so a
  *  still-being-typed rate never throws mid-edit (same contract as toTiyn). */

@@ -60,7 +60,9 @@ import {
   buildLaborContractDocumentExtra,
   hrOrderDocumentSchema,
   laborContractDocumentSchema,
+  type HrOrderDocumentInput,
   type HrOrderDocumentValues,
+  type LaborContractDocumentInput,
   type LaborContractDocumentValues,
 } from '@/lib/schemas/hr';
 import {
@@ -1275,7 +1277,7 @@ function HrOrderEditForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<HrOrderDocumentValues>({
+  } = useForm<HrOrderDocumentInput, unknown, HrOrderDocumentValues>({
     resolver: zodResolver(hrOrderDocumentSchema),
     defaultValues,
   });
@@ -1324,7 +1326,7 @@ function LaborContractEditForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LaborContractDocumentValues>({
+  } = useForm<LaborContractDocumentInput, unknown, LaborContractDocumentValues>({
     resolver: zodResolver(laborContractDocumentSchema),
     defaultValues,
   });

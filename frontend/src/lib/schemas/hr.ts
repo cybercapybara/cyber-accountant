@@ -11,6 +11,18 @@ import type {
 import { toTiyn } from '@/lib/money';
 
 /**
+ * ── zod 4: input shape vs output shape ──────────────────────────────────
+ *
+ * zod 4 stopped conflating a schema's INPUT type with its OUTPUT type: a key
+ * carrying `.default()` is OPTIONAL on the way in and PRESENT on the way out.
+ * react-hook-form needs both halves — the form state (and `defaultValues`) is
+ * the input shape, the submit handler receives the parsed output shape — so
+ * every form over a defaulted schema here is typed
+ * `useForm<XInput, unknown, XValues>` and this file exports both types.
+ * Under zod 3 the two were identical and `useForm<XValues>` sufficed.
+ */
+
+/**
  * Form schemas + request-body builders for the HR screens (Employees,
  * Кадры). Mirrors EmployeeCreate / EmployeeUpdate / EmployeeDismiss /
  * HrOrderCreate / LaborContractCreate / VacationCreate in
@@ -99,6 +111,8 @@ export const employeeDismissSchema = z.object({
 
 export type EmployeeEditValues = z.infer<typeof employeeEditSchema>;
 export type EmployeeCreateValues = z.infer<typeof employeeCreateSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type EmployeeCreateInput = z.input<typeof employeeCreateSchema>;
 export type EmployeeDismissValues = z.infer<typeof employeeDismissSchema>;
 
 /**
@@ -218,10 +232,15 @@ export const hrOrderSchema = z.object({
   effective_from: isoDate(),
   effective_to: optionalIsoDate(),
   /** Per-kind free-text fields, keyed by HR_ORDER_PAYLOAD_FIELDS[kind]. */
-  payload: z.record(z.string()).default({}),
+  // zod 4 dropped the single-argument `z.record(valueType)` form: the key
+  // type is now mandatory. Without it the value typed as `unknown` and
+  // buildHrOrderPayload lost its Record<string, string>.
+  payload: z.record(z.string(), z.string()).default({}),
 });
 
 export type HrOrderValues = z.infer<typeof hrOrderSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type HrOrderInput = z.input<typeof hrOrderSchema>;
 
 /**
  * Only the current kind's non-empty fields end up in `payload` — switching
@@ -267,6 +286,8 @@ export const laborContractSchema = z.object({
 });
 
 export type LaborContractValues = z.infer<typeof laborContractSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type LaborContractInput = z.input<typeof laborContractSchema>;
 
 export function buildLaborContractCreate(values: LaborContractValues): LaborContractCreate {
   const body: LaborContractCreate = {
@@ -337,6 +358,8 @@ export const hrOrderDocumentSchema = z.object({
 });
 
 export type HrOrderDocumentValues = z.infer<typeof hrOrderDocumentSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type HrOrderDocumentInput = z.input<typeof hrOrderDocumentSchema>;
 
 export function buildHrOrderDocumentExtra(values: HrOrderDocumentValues): Record<string, unknown> {
   const extra: Record<string, unknown> = { director: values.director.trim() };
@@ -368,6 +391,8 @@ export const laborContractDocumentSchema = z.object({
 });
 
 export type LaborContractDocumentValues = z.infer<typeof laborContractDocumentSchema>;
+/** Form-state (input) shape — see the zod 4 note at the top of this file. */
+export type LaborContractDocumentInput = z.input<typeof laborContractDocumentSchema>;
 
 export function buildLaborContractDocumentExtra(
   values: LaborContractDocumentValues,

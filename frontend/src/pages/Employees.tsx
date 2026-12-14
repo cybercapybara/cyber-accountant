@@ -28,6 +28,7 @@ import {
   employeeCreateSchema,
   employeeDismissSchema,
   employeeFullName,
+  type EmployeeCreateInput,
   type EmployeeCreateValues,
   type EmployeeDismissValues,
 } from '@/lib/schemas/hr';
@@ -322,7 +323,7 @@ function EmployeeForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<EmployeeCreateValues>({
+  } = useForm<EmployeeCreateInput, unknown, EmployeeCreateValues>({
     resolver: zodResolver(employeeCreateSchema),
     defaultValues: {
       iin: employee?.iin ?? '',

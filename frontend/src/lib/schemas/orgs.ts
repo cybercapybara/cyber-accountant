@@ -23,7 +23,7 @@ export type CreateOrganizationValues = z.infer<typeof createOrganizationSchema>;
 // ::addMember) — the UI only ever offers the email path, since there is
 // nowhere for an owner to discover a member's raw user_id.
 export const addOrgMemberByEmailSchema = z.object({
-  email: z.string().trim().email('Введите корректный email'),
+  email: z.string().trim().check(z.email('Введите корректный email')),
   role: z.enum(['owner', 'accountant', 'hr', 'viewer']),
 });
 

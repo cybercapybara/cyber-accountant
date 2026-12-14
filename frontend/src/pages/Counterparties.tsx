@@ -20,7 +20,11 @@ import type {
   CounterpartyDetailResponse,
   CounterpartyListResponse,
 } from '@/lib/api/types';
-import { counterpartySchema, type CounterpartyValues } from '@/lib/schemas/counterparties';
+import {
+  counterpartySchema,
+  type CounterpartyInput,
+  type CounterpartyValues,
+} from '@/lib/schemas/counterparties';
 
 const PER_PAGE = 20;
 
@@ -192,7 +196,7 @@ function CounterpartyForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<CounterpartyValues>({
+  } = useForm<CounterpartyInput, unknown, CounterpartyValues>({
     resolver: zodResolver(counterpartySchema),
     defaultValues: {
       identifier: defaultValues?.identifier ?? '',
